@@ -1,46 +1,55 @@
 #!/usr/bin/env python3
-"""Make.fun entry: "Your Instant Noodles' One-Line Yelp Review of
+"""Make.fun entry v2: "Your Instant Noodles' One-Line Yelp Review of
 Your Life Choices".
 
-One packet, one file: write a single line of plain text to
-/output/entry.txt and nothing else. Before writing, the line is
-checked against the competition gate (1-199 chars, one line, UTF-8).
+Why v2 exists: v1 dropped from round 1 rank 309/1883 to round 2 rank
+924/2473. Sliced by the judge's criteria in order (eval-frameworks),
+v1's stars were a bare prefix never worked into the voice (criterion
+1), its packet voice was one clause (criterion 2), and every night
+detail came from the brief's own examples (third packet, soaking
+bowls, essay due at nine), so the whole field shared them (criteria
+3-4). v2 fixes the first differing criterion first: the two stars are
+explained inside the review, Yelp's own word "visit" frames the
+repeat, and the fresh turn is that the packet's three-minute
+instructions are the first deadline he has met all semester.
 
-First draft of the line, in the packet's own voice:
+First draft of the v2 line (copywriter: 25 candidates drafted in
+CANDIDATES-v2.md, winners hide in 15-25; this was candidate 17):
 
-    ★★☆☆☆ Third packet this week, eaten from the pot at 2:07 a.m.
-    because the bowls are 'soaking.' I was ready in three minutes;
-    his essay has been 'starting' since nine. See you Thursday.
+    ★★☆☆☆ One star for following my instructions at 2:11 a.m., one
+    for finding a fork. Fourth visit this week, and I'm the first
+    deadline he's met all semester.
 
 Second editing pass (genuine restructure, copywriter 5-pass edit,
-passes in order): structure — the judge weighs one payoff arriving
-as a consequence of the setup, so the "See you Thursday" tag after
-the payoff was cut instead of kept as a second joke; cuts — "I was
-ready in three minutes" tightened to "I took three minutes";
-clarity — "starting since nine" was ambiguous, so the deadline and
-the procrastination were split into "due at nine" and "'starting'
-since six", two exact times a sleep-deprived reader parses at once;
-voice — read aloud, the semicolon is where the packet stops
-reporting and delivers its verdict, and the two quoted words
-('soaking', 'starting') let the owner's own excuses testify inside
-the packet's review; power — "took three minutes" against
-"'starting' since six" makes the packet the only one who finished
-anything tonight. Final line, 171 characters:
+passes in order): structure — rating explained, repeat visit, verdict
+last was already right, so the parts were kept and only re-jointed;
+cuts — the connective "and" before the verdict was cut, it softened
+the landing; clarity — "my instructions" alone did not set up
+"deadline", so "three-minute" was added: the packet's own time limit
+is what makes it a deadline he met; voice — read aloud, a semicolon
+before the verdict is where the packet stops reporting and delivers
+its judgement, so the comma became a semicolon; power — "I'm the
+first deadline" claims the win in first person, and "all semester"
+widens one 2:11 a.m. kitchen into a whole term of missed ones.
+Final line, inside the 199-character gate:
 
-    ★★☆☆☆ Third packet this week, eaten from the pot at 2:07 a.m.
-    because the bowls are 'soaking.' I took three minutes; his
-    essay, due at nine, has been 'starting' since six.
+    ★★☆☆☆ One star for following my three-minute instructions at
+    2:11 a.m., one for finding a fork. Fourth visit this week; I'm
+    the first deadline he's met all semester.
 
-Why it fits the judge's brief, in order: (1) it reads as a Yelp
-review from one packet rating its owner's 2am life choices, star
-glyphs up front and the rating earned by the scene; (2) it speaks
-from inside the packet — "I took three minutes" is the noodles
-measuring themselves against the owner; (3) the night is pinned by
-exact detail: third packet this week, 2:07 a.m., bowls 'soaking',
-essay due at nine; (4) the fresh angle is the mirrored pair of
-quoted excuses, dishes and essay both permanently about to happen;
-(5) one payoff only, arriving as the consequence of the setup: the
-instant food was the only instant thing in the room.
+Why it beats v1, criterion by criterion in judge order: (1) the stars
+are explained inside the voice and "visit" is Yelp's own framing,
+where v1's stars were a bare prefix; (2) "my instructions", "I'm"
+keep the packet speaking throughout, where v1 spent most of its line
+on his essay; (3) 2:11 a.m., a found fork, fourth visit, three
+minutes, all semester — as exact as v1 but none of it copied from the
+brief's examples; (4) instructions-become-deadline is a turn the
+field's soaking bowls do not make; (5) one payoff, arriving as the
+consequence of the three-minute setup.
+
+One packet, one file: write a single line of plain text to
+/output/entry.txt and nothing else, after checking it against the
+competition gate (1-199 chars, one line, UTF-8).
 """
 
 import sys
@@ -49,17 +58,17 @@ from pathlib import Path
 MAX_CHARS = 199
 OUTPUT_PATH = Path("/output/entry.txt")
 
-# The review in its three Yelp parts: rating + the night's scene,
-# the packet's own time, then the owner's — the payoff is the gap
-# between the last two, so they are named separately.
-RATING_AND_SCENE = (
-    "★★☆☆☆ Third packet this week, eaten from the pot at 2:07 a.m. "
-    "because the bowls are 'soaking.'"
+# The review in its three Yelp parts: the rating explained star by
+# star, the repeat visit, then the verdict. Naming them separately
+# keeps the payoff last, where the judge's criterion 5 wants it.
+RATING_EXPLAINED = (
+    "★★☆☆☆ One star for following my three-minute instructions at "
+    "2:11 a.m., one for finding a fork."
 )
-PACKETS_TIME = "I took three minutes;"
-OWNERS_TIME = "his essay, due at nine, has been 'starting' since six."
+REPEAT_VISIT = "Fourth visit this week;"
+VERDICT = "I'm the first deadline he's met all semester."
 
-ENTRY = f"{RATING_AND_SCENE} {PACKETS_TIME} {OWNERS_TIME}"
+ENTRY = f"{RATING_EXPLAINED} {REPEAT_VISIT} {VERDICT}"
 
 
 def validate_entry(text: str) -> None:
@@ -69,8 +78,8 @@ def validate_entry(text: str) -> None:
         sys.exit(f"entry is {len(text)} chars, over the {MAX_CHARS}-char gate")
     if "\n" in text or "\r" in text:
         sys.exit("entry must be a single line")
-    # Judge criterion 1: the star rating is worked into the voice,
-    # so refuse to write a review that lost its stars in an edit.
+    # Judge criterion 1: the star rating is worked into the voice, so
+    # refuse to write a review that lost its stars in an edit.
     if not text.startswith("★"):
         sys.exit("entry must open with its star rating")
     try:
