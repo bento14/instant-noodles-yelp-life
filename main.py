@@ -61,17 +61,23 @@ OUTPUT_PATH = Path("/output/entry.txt")
 
 # The review in its three Yelp parts, in the order the judge weighs
 # them: the rating explained star by star, the scene that earns it
-# (the quoted lie, told over the packet), then the verdict. Joining
-# named parts keeps the payoff last and makes each part editable
+# (the quoted lie, told over the packet), then the verdict. Naming
+# each part keeps the payoff last and makes each part editable
 # without touching the others.
-PARTS = (
+RATING = (
     "★★☆☆☆ One star for the fork, one for telling his mother "
-    "'eating well' at 2:11 a.m.",
-    "— over me, his fourth dinner this week.",
-    "We're both being lied to.",
+    "'eating well' at 2:11 a.m."
 )
+SCENE = "— over me, his fourth dinner this week."
+VERDICT = "We're both being lied to."
 
-ENTRY = " ".join(PARTS)
+
+def build_entry() -> str:
+    """Join rating, scene, verdict with single spaces, payoff last."""
+    return " ".join((RATING, SCENE, VERDICT))
+
+
+ENTRY = build_entry()
 
 
 def validate_entry(text: str) -> None:
@@ -90,6 +96,13 @@ def validate_entry(text: str) -> None:
     # that drops it has slid into a human narrator.
     if " me" not in text and "We're" not in text:
         problems.append("entry must speak from inside the packet")
+    # Criteria 3-5, locked after the reviser pass: the quoted lie and
+    # the fourth dinner are the concrete detail and the turn, and the
+    # verdict must stay last so the complaint lands as its consequence.
+    if "'eating well'" not in text or "fourth dinner" not in text:
+        problems.append("entry must keep the quoted lie and fourth dinner")
+    if not text.endswith(VERDICT):
+        problems.append("entry must end on the verdict, payoff last")
     try:
         text.encode("utf-8")
     except UnicodeEncodeError:
