@@ -49,18 +49,17 @@ from pathlib import Path
 MAX_CHARS = 199
 OUTPUT_PATH = Path("/output/entry.txt")
 
-# The review in its two Yelp parts: rating + the night's scene,
-# then the packet's verdict on who actually finished something.
+# The review in its three Yelp parts: rating + the night's scene,
+# the packet's own time, then the owner's — the payoff is the gap
+# between the last two, so they are named separately.
 RATING_AND_SCENE = (
     "★★☆☆☆ Third packet this week, eaten from the pot at 2:07 a.m. "
     "because the bowls are 'soaking.'"
 )
-VERDICT = (
-    "I took three minutes; his essay, due at nine, "
-    "has been 'starting' since six."
-)
+PACKETS_TIME = "I took three minutes;"
+OWNERS_TIME = "his essay, due at nine, has been 'starting' since six."
 
-ENTRY = f"{RATING_AND_SCENE} {VERDICT}"
+ENTRY = f"{RATING_AND_SCENE} {PACKETS_TIME} {OWNERS_TIME}"
 
 
 def validate_entry(text: str) -> None:
@@ -70,6 +69,10 @@ def validate_entry(text: str) -> None:
         sys.exit(f"entry is {len(text)} chars, over the {MAX_CHARS}-char gate")
     if "\n" in text or "\r" in text:
         sys.exit("entry must be a single line")
+    # Judge criterion 1: the star rating is worked into the voice,
+    # so refuse to write a review that lost its stars in an edit.
+    if not text.startswith("★"):
+        sys.exit("entry must open with its star rating")
     try:
         text.encode("utf-8")
     except UnicodeEncodeError:
